@@ -73,7 +73,10 @@ uvx copier update --trust
 ```
 
 Copier records the template version in `.copier-answers.yml` and merges template
-changes into your project. Review the diff before committing.
+changes into your project. Where you (or `bd init`, which appends to `.gitignore`
+and `AGENTS.md`) changed the same lines, it leaves git conflict markers; resolve
+them like a merge conflict. Review the diff before committing. Commit or stash
+your own changes first, since Copier needs a clean working tree.
 
 ## Develop the template
 
