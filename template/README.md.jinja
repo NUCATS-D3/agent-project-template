@@ -1,0 +1,44 @@
+# {{ project_name }}
+
+{{ description }}
+
+Created from [agent-project-template](https://github.com/NUCATS-D3/agent-project-template).
+The one-time machine setup (keys, direnv helpers, OpenCode, herdr, Beads) is in
+the [code-setup tutorial](https://github.com/NUCATS-D3/code-setup).
+
+## Set up
+
+```sh
+cp .envrc.example .envrc && direnv allow   # {{ "loads the " ~ azure_key_set ~ " key set; " if azure_key_set != "none" else "" }}holds no keys
+uv sync
+sh scripts/install-hooks.sh                # once per clone: PHI and secrets check before each commit
+```
+
+The pre-commit hook blocks likely PHI (SSNs, MRNs, dates of birth, phone
+numbers, patient emails), secrets, and data files such as `.csv` or `.parquet`.
+It reports the file and line, never the matched text. CI runs the same check on
+every push (`python3 scripts/check_sensitive.py --all`). For synthetic test data,
+add the path to `.sensitive-allow` or mark the line `sensitive-scan: allow`.
+Installing [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`)
+adds its secret detection to the same check.
+
+## Verify
+
+```sh
+uv run pytest -q          # offline
+uv run pytest -m llm -q   # calls a real model
+```
+{%- if include_marimo %}
+
+## Notebook
+
+```sh
+uvx marimo edit --sandbox notebooks/explore.py
+```
+{%- endif %}
+
+## Update from the template
+
+```sh
+uvx copier update --trust
+```

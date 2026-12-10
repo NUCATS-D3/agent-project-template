@@ -1,0 +1,13 @@
+# Loaded by direnv. Holds no keys: they come from ~/.config/secrets via the
+# helpers in ~/.config/direnv/lib (see the code-setup README, section 1).
+# Teammates: cp .envrc.example .envrc && direnv allow
+{% if azure_key_set != "none" -%}
+use azure {{ azure_key_set }}
+{% endif -%}
+{% if tokens.split() -%}
+use secrets tokens {{ tokens.split() | join(" ") }}
+{% endif %}
+export MLFLOW_TRACKING_URI="${MLFLOW_TRACKING_URI:-http://127.0.0.1:5000}"
+export MLFLOW_EXPERIMENT_NAME="{{ mlflow_experiment }}"
+# Tag MLflow runs with the Beads issue you are working on:
+# export BEADS_ISSUE_ID="<issue-id>"

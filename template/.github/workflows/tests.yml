@@ -1,0 +1,24 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # The pre-commit hook can be skipped with --no-verify; this cannot.
+      - name: Check for PHI, secrets, and data files
+        run: python3 scripts/check_sensitive.py --all
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      # Offline suite only; tests marked llm need model credentials.
+      - run: uv run pytest -q

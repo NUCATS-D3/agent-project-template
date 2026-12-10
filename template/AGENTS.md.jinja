@@ -1,0 +1,44 @@
+# {{ project_name }}: instructions for agents
+
+{{ description }}
+
+## Verify
+
+```sh
+uv sync --locked
+uv run pytest -q              # offline checks; run after every change
+uv run pytest -m llm -q       # tests that call a real model; run after prompt or model changes
+```
+
+Show the output of these commands when you report work as done.
+
+## Rules
+
+- **Patient data:** never add real patient data (PHI) to this repository, its
+  tests, notebooks, or issue text. Use synthetic examples. The pre-commit hook
+  (`scripts/check_sensitive.py`) blocks likely PHI, secrets, and data files.
+  **Never commit with `--no-verify`**, and never widen `.sensitive-allow` to get
+  a commit through: if the check flags something, stop and ask.
+- **Secrets:** never print, log, or write API keys or tokens. Check them by name only
+  (`[ -n "${AZURE_OPENAI_API_KEY:-}" ] && echo set`). Keys live outside this
+  repository; `.envrc` only names a key set.
+- **Evidence:** every metric you report cites an MLflow run ID. Runs log to the
+  experiment `{{ mlflow_experiment }}`.
+- **Evaluation data:** iterate on the dev split. Use a test split once, for an
+  agreed final evaluation, with the configuration frozen.
+- **Fix the code, not the check:** do not loosen tests, scorers, or gold labels to
+  make a change pass. Never lower a quality gate.
+- **Tasks:** track work in Beads (`bd ready`, `bd show`, `bd close --reason`).
+  File follow-up issues for anything out of scope.
+
+## Layout
+
+| What | Where |
+|---|---|
+| Package code | `src/{{ package_name }}/` |
+| Tests (`llm` marker = real model calls) | `tests/` |
+{%- if include_marimo %}
+| marimo notebooks | `notebooks/` |
+{%- endif %}
+| OpenCode model for this project | `opencode.json` |
+| direnv settings (no keys) | `.envrc`, copied from `.envrc.example` |

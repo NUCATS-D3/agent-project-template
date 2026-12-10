@@ -1,0 +1,7 @@
+# Exceptions for scripts/check_sensitive.py. Keep this list short and specific.
+#
+# Skip files matching a glob (synthetic fixtures only, never real data):
+#   path tests/fixtures/synthetic/*
+#
+# Email domains that are staff or vendor addresses, not patient data:
+email-domain northwestern.edu
