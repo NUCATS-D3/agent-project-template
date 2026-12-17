@@ -12,22 +12,28 @@ first. Install Git, uv, direnv and its helpers, Beads and OpenCode. Configure
 models on the machine. Install marimo, OMOP query and clean-code skills
 separately when needed. Review the template before trusting its tasks.
 
+Sign in with `gh auth login` for access to this private repository. The command
+below uses the same revision as the [team tutorial](https://github.com/NUCATS-D3/code-setup/blob/main/book/chapters/08-template.md).
+Without `--vcs-ref`, Copier selects the latest release tag. The `v0.1.0` tag
+predates the clinical option, evaluation skills and OpenCode roles.
+
 ```sh
 cd ~/projects
-uvx copier copy --trust gh:NUCATS-D3/agent-project-template my-project
+uvx copier copy --trust --vcs-ref e0a978e5cb88 gh:NUCATS-D3/agent-project-template my-project
 ```
 
-Copier asks for the project name, description, Azure key set (`IIL`, `AIDA`, or
-none), extra tokens (for example `HF_TOKEN`), the MLflow experiment name, and
-whether to include clinical guidance, evaluation skills and a marimo notebook. `--trust` lets it run the setup tasks:
-`git init`, `uv lock`, a first commit, `bd init` (which makes its own commit),
-and `direnv allow`. A task whose tool is not installed prints what to run later.
+For a clinical project, answer **yes** to the clinical guidance question.
+It defaults to **no**. You can also pass `-d clinical_project=true` before the
+repository name. Keep evaluation skills enabled to include both
+`agent-evaluation` and `mlflow-tracking`.
 
-This repository is private, so `gh auth login` must have run first.
+Copier also asks for project details, an Azure key set (`IIL`, `AIDA` or none),
+extra token names, an MLflow experiment and an optional marimo notebook.
+`--trust` allows Copier to initialize Git, lock dependencies, install hooks,
+make initial commits, initialize Beads and run `direnv allow`.
 
 ## Clinical projects
 
-Select **clinical project** (`-d clinical_project=true`, off by default).
 Start with synthetic fixtures. Open the generated `docs/readiness.md` with
 the owner. It links to guidance on data handling, agent scope, experiment
 tracking and clinical validation. Keep approval evidence in the designated
@@ -87,23 +93,36 @@ For synthetic test data, add `path <glob>` to `.sensitive-allow`, or put
 clinical details, so the check is a guardrail, not de-identification: keep real
 patient data out of repositories.
 
-## Update a project when the template changes
+## Upgrade a v0.1.0 project
+
+Start with a clean working tree. From a project created with this template,
+use the pinned revision to add clinical guidance and the new agent roles.
 
 ```sh
 cd my-project
-uvx copier update --trust
+git status --short
+uvx copier update --trust --vcs-ref e0a978e5cb88 -d clinical_project=true
 ```
 
-Copier records the template version in `.copier-answers.yml` and merges template
-changes into your project. Where you (or `bd init`, which appends to `.gitignore`
-and `AGENTS.md`) changed the same lines, it leaves git conflict markers; resolve
-them like a merge conflict. Review the diff before committing. Commit or stash
-your own changes first, since Copier needs a clean working tree.
+For a nonclinical project, omit `-d clinical_project=true` and decline clinical
+guidance when prompted. Review `git status` and `git diff`, including any
+changes to Beads instructions in `AGENTS.md`. Resolve conflicts before running
+the checks below.
 
-Review changes in existing roles and project docs. Refresh the lock with
-`uv lock` if dependencies changed, then run `uv sync --locked && uv run pytest -q`.
-The GitHub copy command uses the latest tag. To preview a reviewed checkout
-before release, use `uvx copier copy --trust --vcs-ref HEAD . ../my-project`.
+```sh
+uv lock
+uv sync --locked
+uv run pytest -q
+```
+
+For clinical projects, confirm that `docs/readiness.md` and
+`.agents/skills/clinical-data-handling/SKILL.md` exist. Check both OpenCode
+roles in `.opencode/agents/`. Review the new files and commit the updated
+`.copier-answers.yml` and `uv.lock` with the project changes.
+
+Use `uvx copier update --trust` without a pin once a newer release includes
+these features. For a local preview from a reviewed template checkout, run
+`uvx copier copy --trust --vcs-ref HEAD . ../my-project`.
 
 ## Develop the template
 
