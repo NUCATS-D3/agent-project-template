@@ -1,34 +1,42 @@
 # agent-project-template
 
-A [Copier](https://copier.readthedocs.io/) template for new Python projects that
-use the agent coding setup from
-[code-setup](https://github.com/NUCATS-D3/code-setup): uv, direnv with key sets,
-OpenCode, Beads, MLflow, marimo, and verification tests.
+Create a Python project with [Copier](https://copier.readthedocs.io/),
+uv, offline tests, Beads issue tracking and local agent skills. Add marimo,
+MLflow evaluation and clinical guidance as needed.
 
 ## Create a project
 
-Follow the [machine checklist](https://github.com/NUCATS-D3/code-setup/blob/main/book/getting-started.md)
-first. Install Git, uv, direnv and its helpers, Beads and OpenCode. Configure
-models on the machine. Review the template before trusting its tasks.
+Use a shell with Git, Python 3, [uv](https://docs.astral.sh/uv/getting-started/installation/),
+[direnv](https://direnv.net/) and [Beads](https://github.com/gastownhall/beads)
+on your path. Set your Git commit name and email and enable the direnv shell
+hook. We test with Beads 1.4.0. OpenCode is optional.
 
-Sign in with `gh auth login` for access to this private repository. Copier
-selects the latest release tag by default. To reproduce this release, add
-`--vcs-ref v0.2.0` before the repository name.
+Review [the setup tasks](copier.yml) before using `--trust`. They initialize
+a local Git repository, lock dependencies, install hooks, make initial commits,
+initialize Beads and allow direnv. Nothing is published during setup.
+
+Run this from the directory where you want to create `my-project`. The default
+setup needs no GitHub sign-in, organization membership, Azure keys or model
+service. The first run downloads dependencies.
 
 ```sh
-cd ~/projects
-uvx copier copy --trust gh:NUCATS-D3/agent-project-template my-project
+uvx copier copy --trust --defaults --vcs-ref v0.3.0 https://github.com/NUCATS-D3/agent-project-template.git my-project
+cd my-project
+uv sync --locked
+uv run pytest -q
+bd ready
 ```
+
+Omit `--defaults` to answer questions interactively. Leave the Azure key
+set at `none` and token names blank unless you have the matching team direnv
+helpers. Package author details are optional and saved in Git. Use a GitHub
+noreply email or leave it blank. To create an external repository later,
+follow the generated README. Its example creates a private repository.
 
 For a clinical project, answer **yes** to the clinical guidance question.
 It defaults to **no**. You can also pass `-d clinical_project=true` before the
 repository name. Keep evaluation skills enabled to include both
 `agent-evaluation` and `mlflow-tracking`.
-
-Copier also asks for project details, an Azure key set (`IIL`, `AIDA` or none),
-extra token names, an MLflow experiment and an optional marimo notebook.
-`--trust` allows Copier to initialize Git, lock dependencies, install hooks,
-make initial commits, initialize Beads and run `direnv allow`.
 
 ## Clinical projects
 
@@ -52,7 +60,7 @@ See CONTRIBUTING.md in the generated project for the issue-to-review workflow.
 |---|---|
 | `pyproject.toml` | uv project with a `src/` package; pytest skips `llm`-marked tests unless you pass `-m llm` |
 | `.envrc`, `.envrc.example` | `use azure <SET>`, `use secrets tokens ...`, MLflow settings; no keys |
-| `opencode.json` | the OpenCode model for the chosen key set (for example `azure-claude-aida/claude-opus-5-5`) |
+| `opencode.json` | only for Azure projects, the OpenCode model for the chosen key set (for example `azure-claude-aida/claude-opus-5-5`) |
 | `AGENTS.md`, `CLAUDE.md` | Verify commands and rules for agents; `bd init` appends its Beads section |
 | `.agents/skills/`, `.claude/skills/` | Copier bundles `clean-code` and `land-the-plane` and links the bundled skills for Claude Code |
 | `.agents/skills/beads/` | Installed and committed by `bd init` with Beads 1.4.0 |
@@ -89,20 +97,25 @@ the check runs alongside Beads' own hook. Each teammate runs
 `python3 scripts/check_sensitive.py --all` on pull requests and pushes to main, because
 `git commit --no-verify` skips local hooks.
 
+The Northwestern staff email exception is commented out in new projects.
+Only enable a domain exception after confirming it applies to all addresses
+in that domain and its subdomains. Review existing exceptions on upgrade.
+
 For synthetic test data, add `path <glob>` to `.sensitive-allow`, or put
 `sensitive-scan: allow` on the line. Patterns cannot find names or free-text
 clinical details, so the check is a guardrail, not de-identification: keep real
 patient data out of repositories.
 
-## Upgrade a v0.1.0 project
+## Upgrade an existing project
 
-Start with a clean working tree. From a project created with this template,
-upgrade to v0.2.0 to add clinical guidance and the new agent roles.
+Start with a clean working tree. Projects created from v0.1.0 or v0.2.0
+can upgrade to v0.3.0 for the bundled skills and license notices.
+Review saved author details and Azure settings. Copier reuses prior answers.
 
 ```sh
 cd my-project
 git status --short
-uvx copier update --trust --vcs-ref v0.2.0 -d clinical_project=true
+uvx copier update --trust --vcs-ref v0.3.0 -d clinical_project=true
 ```
 
 For a nonclinical project, omit `-d clinical_project=true` and decline clinical
@@ -141,3 +154,17 @@ Beads hook backups stay out of the generated project's Git index.
 
 Change files under `template/`. Questions and setup tasks are in `copier.yml`.
 Tag releases so `copier update` has versions to move between.
+
+## Reuse and credits
+
+The [MIT license](LICENSE) covers original template code, scaffold files,
+documentation and project skills. Keep the MIT notice with copies or substantial
+portions of the template. Generated repositories carry the notices in
+`LICENSES/`. Project owners choose terms for their own additions.
+
+The [generated project credits](template/README.md.jinja#reuse-and-credits)
+identify the Beads and marimo components. Beads setup files use
+[MIT](template/LICENSES/Beads.txt). The six optional marimo skills and their
+supporting files use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Copyright 2026 Marimo Team. The full Apache license is bundled in
+`template/LICENSES/` and copied when marimo is enabled.

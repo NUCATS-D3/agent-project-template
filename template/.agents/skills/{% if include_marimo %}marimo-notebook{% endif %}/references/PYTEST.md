@@ -1,3 +1,5 @@
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 # Testing with pytest
 
 ## Testing in notebook

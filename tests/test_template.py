@@ -7,6 +7,7 @@ generated project's own tests run with `uv run pytest`.
 import json
 import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -205,3 +206,50 @@ def test_default_skills(template_source, tmp_path):
         assert (p / ".claude/skills" / name / "SKILL.md").samefile(skill)
     assert (skills / "marimo-notebook/references/UI.md").is_file()
     assert (skills / "marimo-pair/scripts/execute-code.sh").is_file()
+
+
+@pytest.mark.parametrize("marimo", [True, False])
+def test_generated_license_scope(template_source, tmp_path, marimo):
+    project = render(template_source, tmp_path, include_marimo=marimo)
+    notices = project / "LICENSES"
+    readme = (project / "README.md").read_text()
+    assert not (project / "LICENSE").exists()
+    assert (notices / "agent-project-template.txt").read_bytes() == (
+        Path(__file__).resolve().parents[1] / "LICENSE"
+    ).read_bytes()
+    assert "Beads Contributors" in (notices / "Beads.txt").read_text()
+    apache = notices / "Apache-2.0.txt"
+    assert apache.exists() == marimo
+    assert ("LICENSES/Apache-2.0.txt" in readme) == marimo
+    if marimo:
+        assert "END OF TERMS AND CONDITIONS" in apache.read_text()
+        assert "Copyright 2026 Marimo Team" in readme
+        example = project / ".agents/skills/marimo-pair/reference/execution-context.md"
+        assert "Modified by NUCATS D3" in example.read_text()
+
+
+def test_public_defaults(template_source, tmp_path):
+    project = render(template_source, tmp_path)
+    metadata = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+    assert "authors" not in metadata
+    assert "use azure" not in (project / ".envrc").read_text()
+    assert not (project / "opencode.json").exists()
+    assert (
+        "gh repo create demo-project --private" in (project / "README.md").read_text()
+    )
+
+
+@pytest.mark.parametrize(
+    "author",
+    [
+        {"name": 'Example "Team"'},
+        {"email": "demo@example.org"},
+        {"name": "Example", "email": "demo@example.org"},
+    ],
+)
+def test_author_metadata(template_source, tmp_path, author):
+    project = render(
+        template_source, tmp_path, **{f"author_{k}": v for k, v in author.items()}
+    )
+    metadata = tomllib.loads((project / "pyproject.toml").read_text())["project"]
+    assert metadata["authors"] == [author]

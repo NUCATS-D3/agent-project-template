@@ -1,3 +1,5 @@
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 marimo has a rich set of UI components.
 
 * `mo.ui.altair_chart(altair_chart)` - create a reactive Altair chart

@@ -1,3 +1,5 @@
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 marimo can export notebooks to several formats via the CLI.
 
 ```

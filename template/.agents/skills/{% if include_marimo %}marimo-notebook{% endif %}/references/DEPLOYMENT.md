@@ -1,3 +1,5 @@
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 ## Running notebooks
 
 You can deploy a single marimo notebook as a web app:

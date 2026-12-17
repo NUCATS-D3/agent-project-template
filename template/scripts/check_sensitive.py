@@ -10,7 +10,7 @@ free-text clinical details. Keep real patient data out of the repository.
 
 Exceptions go in .sensitive-allow (one per line):
     path tests/fixtures/synthetic/*     skip files matching a glob
-    email-domain northwestern.edu       emails at this domain are not patient data
+    email-domain northwestern.edu       optional staff domain example
 A line containing "sensitive-scan: allow" is skipped (for synthetic examples).
 """
 

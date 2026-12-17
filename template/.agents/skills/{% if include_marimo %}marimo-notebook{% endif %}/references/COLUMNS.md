@@ -1,3 +1,5 @@
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 A user may specify that they want to have a notebook with multiple columns. Below is an example of a notebook that does just that.
 
 ```python

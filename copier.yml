@@ -26,13 +26,13 @@ description:
 
 author_name:
   type: str
-  help: Your name
-  default: "Will Thompson"
+  help: Package author name (optional)
+  default: ""
 
 author_email:
   type: str
-  help: Your email (a GitHub noreply address avoids push errors)
-  default: "781934+schorndorfer@users.noreply.github.com"
+  help: Optional public author email (use a GitHub noreply address or leave blank)
+  default: ""
 
 python_version:
   type: str
@@ -43,7 +43,7 @@ python_version:
 azure_key_set:
   type: str
   help: Azure key set for this project (from ~/.config/secrets/azure/<SET>/)
-  default: IIL
+  default: none
   choices:
     IIL: IIL
     AIDA: AIDA
@@ -108,6 +108,6 @@ _message_after_copy: |
     cd {{ _copier_conf.dst_path }}
     uv run pytest -q
   See README.md for machine setup and CONTRIBUTING.md for review requirements.
-  To publish: gh repo create NUCATS-D3/{{ project_name }} --private --source . --push
+  To publish privately under your own account: gh repo create {{ project_name }} --private --source . --push
   Then run bd dolt push --yes and git push before teammates clone.
   Later template changes: uvx copier update --trust

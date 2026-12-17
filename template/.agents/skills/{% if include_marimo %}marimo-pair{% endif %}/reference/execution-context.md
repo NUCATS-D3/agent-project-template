@@ -1,3 +1,5 @@
+<!-- Modified by NUCATS D3 in 2026. We updated the example to use an existing environment variable. -->
+
 # Connection Troubleshooting
 
 Use this reference when `execute-code.sh` or MCP cannot reach the intended

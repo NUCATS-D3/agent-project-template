@@ -12,6 +12,7 @@ import pytest
 from copier import run_copy
 
 FAKE_SSN = "-".join(["219", "09", "9999"])  # noqa: FLY002
+STAFF_EMAIL = "someone@northwestern.edu"  # synthetic; sensitive-scan: allow
 FAKE_KEY = "".join(  # noqa: FLY002
     ["Zx9", "Qw8", "Er7", "Ty6", "Ui5", "Op4", "As3", "Df2", "Gh1", "Jk0"]
 )
@@ -124,10 +125,18 @@ def test_allows_synthetic_data_listed_in_allow_file(repo):
     assert result.returncode == 0, result.stderr
 
 
+def test_staff_domain_requires_explicit_opt_in(repo):
+    result = commit(repo, "example.md", f"{STAFF_EMAIL}\n")
+    assert result.returncode != 0
+    assert "email" in result.stderr
+
+
 def test_inline_marker_and_staff_email_are_allowed(repo):
+    with (repo / ".sensitive-allow").open("a") as allow:
+        allow.write("email-domain northwestern.edu\n")
     content = (
         f"example ssn {FAKE_SSN}  # sensitive-scan: allow\n"
-        "maintainer: someone@northwestern.edu\n"  # synthetic; sensitive-scan: allow
+        f"maintainer: {STAFF_EMAIL}\n"
         "placeholder: user@example.com\n"
     )
     result = commit(repo, "README-extra.md", content)

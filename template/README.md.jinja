@@ -3,8 +3,13 @@
 {{ description }}
 
 Created from [agent-project-template](https://github.com/NUCATS-D3/agent-project-template).
-The one-time machine setup (keys, direnv helpers, OpenCode, herdr, Beads) is in
-the [code-setup tutorial](https://github.com/NUCATS-D3/code-setup).
+Install Git, Python 3, [uv](https://docs.astral.sh/uv/), [direnv](https://direnv.net/)
+and [Beads](https://github.com/gastownhall/beads). Configure Git and enable the
+direnv shell hook. Offline tests run without model credentials.
+{% if azure_key_set != "none" or tokens.split() %}
+Before enabling direnv, install your team's helpers for the selected key
+sets or token names. Review `.envrc.example` with the project owner.
+{% endif %}
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for roles, checks and handoff.
 {% if clinical_project %}
@@ -15,10 +20,12 @@ Use synthetic inputs while the owner confirms the approved workflow.
 
 Copier runs the initial setup. Confirm the tests and `bd ready` work.
 When authorized to publish, create a private repository and publish Beads
-history before inviting teammates.
+history before inviting teammates. Sign in with `gh auth login`. The command
+below uses your own account. For an organization, prefix the project name
+with its GitHub owner and a slash.
 
 ```sh
-gh repo create NUCATS-D3/{{ project_name }} --private --source . --push
+gh repo create {{ project_name }} --private --source . --push
 bd dolt push --yes
 git push
 ```
@@ -41,6 +48,10 @@ The pre-commit hook blocks likely PHI (SSNs, MRNs, dates of birth, phone
 numbers, patient emails), secrets, and data files such as `.csv` or `.parquet`.
 It omits matched text. Keep paths free of identifiers. CI runs the same check on
 pushes to main and pull requests (`python3 scripts/check_sensitive.py --all`). For synthetic fixtures, ask the owner to review any narrowly scoped exception.
+The Northwestern staff email example in `.sensitive-allow` is disabled by
+default. A domain exception covers every address in that domain and its
+subdomains. Review this scope before enabling any exception.
+
 Installing [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`)
 adds its secret detection to the same check.
 
@@ -67,3 +78,25 @@ uvx copier update --trust
 uv lock
 uv sync --locked && uv run pytest -q
 ```
+
+## Reuse and credits
+
+Keep the [template MIT notice](LICENSES/agent-project-template.txt) with
+copies or substantial portions of the scaffold. Project owners choose the
+license for their own work. The scaffold grants no rights to project data.
+
+[Beads](https://github.com/gastownhall/beads/tree/v1.4.0) supplies the skill,
+hooks and managed instructions during setup. Keep its
+[MIT notice](LICENSES/Beads.txt) with those files.
+{% if include_marimo %}
+The marimo skills, scripts and references use the
+[Apache License 2.0](LICENSES/Apache-2.0.txt). Copyright 2026 Marimo Team.
+
+- [marimo-team/skills](https://github.com/marimo-team/skills/tree/6454470960d3cd57151aaeffb1176dd55f598b18/skills)
+  supplies `jupyter-to-marimo`, `streamlit-to-marimo`, `marimo-batch` and `marimo-notebook`.
+- [marimo-team/marimo-pair](https://github.com/marimo-team/marimo-pair/tree/de98ee4e268df1b44fa777f360aa58e241a7a635/skills)
+  supplies `marimo-pair` and `retro-marimo-pair`.
+
+We normalized whitespace in some files and changed the pairing example to
+use an existing environment variable. Modified files carry a change notice.
+{% endif %}

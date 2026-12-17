@@ -2,6 +2,8 @@
 name: marimo-batch
 description: An opintionated skill to prepare a marimo notebook to make it ready for a scheduled run.
 ---
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 
 Pydantic is a great way to declare a source of truth for a batch job, especially for ML. You can declare something like:
 

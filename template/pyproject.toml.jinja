@@ -1,9 +1,11 @@
 [project]
 name = "{{ project_name }}"
 version = "0.1.0"
-description = "{{ description }}"
+description = {{ description | tojson }}
 readme = "README.md"
-authors = [{ name = "{{ author_name }}", email = "{{ author_email }}" }]
+{% if author_name or author_email -%}
+authors = [{ {% if author_name %}name = {{ author_name | tojson }}{% endif %}{% if author_name and author_email %}, {% endif %}{% if author_email %}email = {{ author_email | tojson }}{% endif %} }]
+{% endif -%}
 requires-python = ">={{ python_version }}"
 dependencies = []
 

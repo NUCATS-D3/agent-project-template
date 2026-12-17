@@ -3,5 +3,6 @@
 # Skip files matching a glob (synthetic fixtures only, never real data):
 #   path tests/fixtures/synthetic/*
 #
-# Email domains that are staff or vendor addresses, not patient data:
-email-domain northwestern.edu
+# Only add a domain after reviewing its scope, including all subdomains.
+# Example for teams that approve this exception:
+# email-domain northwestern.edu

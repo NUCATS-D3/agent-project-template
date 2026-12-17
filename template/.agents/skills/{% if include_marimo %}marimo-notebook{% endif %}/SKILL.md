@@ -2,6 +2,8 @@
 name: marimo-notebook
 description: Write a marimo notebook in a Python file in the right format.
 ---
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 
 # Notes for marimo Notebooks
 

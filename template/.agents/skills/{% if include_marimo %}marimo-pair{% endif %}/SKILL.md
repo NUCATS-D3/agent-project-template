@@ -7,6 +7,8 @@ description: >-
   active marimo session.
 allowed-tools: Bash(bash **/scripts/discover-servers.sh *), Bash(bash **/scripts/execute-code.sh *), Read
 ---
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 
 marimo is a reactive Python runtime for building reproducible Python programs
 (marimo notebooks). Cells are connected by the variables they define and

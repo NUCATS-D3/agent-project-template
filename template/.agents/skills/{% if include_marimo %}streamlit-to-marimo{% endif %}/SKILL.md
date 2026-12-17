@@ -2,6 +2,8 @@
 name: streamlit-to-marimo
 description: Convert a Streamlit app to a marimo notebook
 ---
+<!-- Modified by NUCATS D3 in 2026. We normalized whitespace. -->
+
 
 # Converting Streamlit Apps to Marimo
 
