@@ -14,11 +14,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # Copier reads tags and history; a shallow clone makes it warn
+          fetch-depth: 0
       - name: Check this repository for PHI, secrets, and data files
         run: python3 template/scripts/check_sensitive.py --all
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: false
       - run: uv sync --locked
-      - run: uv run pytest -q
+      - name: Install direnv and Beads for the lifecycle test
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends direnv
+          curl -fsSL --retry 3 https://github.com/gastownhall/beads/releases/download/v1.4.0/beads_1.4.0_linux_amd64.tar.gz -o beads.tar.gz
+          echo 'aa15ed0645ad56ccccfb152d636c88877a3b8715c5c0c4a517da72dab0b81c5d  beads.tar.gz' | sha256sum --check
+          mkdir -p beads-bin
+          tar -xzf beads.tar.gz -C beads-bin bd
+          echo "$RUNNER_TEMP/beads-bin" >> "$GITHUB_PATH"
+      - name: Verify project creation and teammate bootstrap
+        run: uv run pytest -v tests/test_lifecycle.py
+      - name: Run remaining template tests
+        run: uv run pytest -q --ignore=tests/test_lifecycle.py

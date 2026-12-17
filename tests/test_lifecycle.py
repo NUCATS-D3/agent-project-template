@@ -12,6 +12,8 @@ import pytest
 def test_owner_and_teammate(template_source, tmp_path, monkeypatch):
     for tool in ("bd", "direnv", "uv"):
         if not shutil.which(tool):
+            if os.environ.get("GITHUB_ACTIONS") == "true":
+                pytest.fail(f"required lifecycle tool missing in CI: {tool}")
             pytest.skip(f"install {tool} to exercise the full local workflow")
     home = tmp_path / "home"
     home.mkdir()
@@ -59,6 +61,7 @@ def test_owner_and_teammate(template_source, tmp_path, monkeypatch):
     assert (owner / "uv.lock").is_file()
     assert (owner / ".beads").is_dir()
     assert run(owner, "git", "status", "--porcelain") == ""
+    assert not run(owner, "git", "ls-files", ".beads/hooks/*.backup")
     run(owner, "direnv", "exec", ".", "true")
     run(owner, "git", "init", "--bare", str(remote))
     run(owner, "git", "remote", "add", "origin", str(remote))

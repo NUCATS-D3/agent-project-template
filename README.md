@@ -134,7 +134,10 @@ Tests exercise the current source tree. With bd, direnv and uv installed,
 the lifecycle test runs Copier tasks under a temporary home, publishes to
 a local bare Git repository, bootstraps a second clone and checks both.
 No Azure calls or external Git remotes are needed. Dependency resolution
-may use the network. The lifecycle test skips when a required tool is missing.
+may use the network. Local runs skip this test if a tool is missing.
+GitHub Actions installs direnv and Beads 1.4.0 and runs the lifecycle test
+in a separate step. Missing tools fail that step. The test also checks that
+Beads hook backups stay out of the generated project's Git index.
 
 Change files under `template/`. Questions and setup tasks are in `copier.yml`.
 Tag releases (`git tag v0.2.0`) so `copier update` has versions to move between.

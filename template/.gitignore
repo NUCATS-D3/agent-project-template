@@ -17,3 +17,6 @@ mlruns/
 
 # marimo
 __marimo__/
+
+# Beads keeps local backups when installing Git hooks.
+/.beads/hooks/*.backup
