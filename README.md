@@ -12,14 +12,13 @@ first. Install Git, uv, direnv and its helpers, Beads and OpenCode. Configure
 models on the machine. Install marimo, OMOP query and clean-code skills
 separately when needed. Review the template before trusting its tasks.
 
-Sign in with `gh auth login` for access to this private repository. The command
-below uses the same revision as the [team tutorial](https://github.com/NUCATS-D3/code-setup/blob/main/book/chapters/08-template.md).
-Without `--vcs-ref`, Copier selects the latest release tag. The `v0.1.0` tag
-predates the clinical option, evaluation skills and OpenCode roles.
+Sign in with `gh auth login` for access to this private repository. Copier
+selects the latest release tag by default. To reproduce this release, add
+`--vcs-ref v0.2.0` before the repository name.
 
 ```sh
 cd ~/projects
-uvx copier copy --trust --vcs-ref e0a978e5cb88 gh:NUCATS-D3/agent-project-template my-project
+uvx copier copy --trust gh:NUCATS-D3/agent-project-template my-project
 ```
 
 For a clinical project, answer **yes** to the clinical guidance question.
@@ -96,12 +95,12 @@ patient data out of repositories.
 ## Upgrade a v0.1.0 project
 
 Start with a clean working tree. From a project created with this template,
-use the pinned revision to add clinical guidance and the new agent roles.
+upgrade to v0.2.0 to add clinical guidance and the new agent roles.
 
 ```sh
 cd my-project
 git status --short
-uvx copier update --trust --vcs-ref e0a978e5cb88 -d clinical_project=true
+uvx copier update --trust --vcs-ref v0.2.0 -d clinical_project=true
 ```
 
 For a nonclinical project, omit `-d clinical_project=true` and decline clinical
@@ -120,8 +119,7 @@ For clinical projects, confirm that `docs/readiness.md` and
 roles in `.opencode/agents/`. Review the new files and commit the updated
 `.copier-answers.yml` and `uv.lock` with the project changes.
 
-Use `uvx copier update --trust` without a pin once a newer release includes
-these features. For a local preview from a reviewed template checkout, run
+Use `uvx copier update --trust` to follow the latest release. For a local preview from a reviewed template checkout, run
 `uvx copier copy --trust --vcs-ref HEAD . ../my-project`.
 
 ## Develop the template
@@ -140,4 +138,4 @@ in a separate step. Missing tools fail that step. The test also checks that
 Beads hook backups stay out of the generated project's Git index.
 
 Change files under `template/`. Questions and setup tasks are in `copier.yml`.
-Tag releases (`git tag v0.2.0`) so `copier update` has versions to move between.
+Tag releases so `copier update` has versions to move between.
