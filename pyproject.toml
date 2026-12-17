@@ -13,3 +13,4 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["llm: generated real-model gate exercised with fake services in this suite"]

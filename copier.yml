@@ -63,6 +63,16 @@ mlflow_experiment:
   help: MLflow experiment name
   default: "{{ project_name }}"
 
+clinical_project:
+  type: bool
+  help: Include clinical data guidance and human readiness review?
+  default: false
+
+include_evaluation:
+  type: bool
+  help: Include the synthetic evaluation and MLflow skills?
+  default: true
+
 include_marimo:
   type: bool
   help: Include a marimo starter notebook?
@@ -71,7 +81,7 @@ include_marimo:
 _tasks:
   - command: git init -q
     when: "{{ _copier_operation == 'copy' }}"
-  - command: command -v uv >/dev/null && uv lock -q || echo "uv not found; run 'uv lock' later"
+  - command: if command -v uv >/dev/null; then uv lock -q; else echo "uv not found; run 'uv lock' later"; fi
     when: "{{ _copier_operation == 'copy' }}"
   - command: sh scripts/install-hooks.sh
     when: "{{ _copier_operation == 'copy' }}"
@@ -79,9 +89,9 @@ _tasks:
       git add -A && git -c commit.gpgsign=false commit -q -m "Create project from agent-project-template"
     when: "{{ _copier_operation == 'copy' }}"
   - command: >-
-      command -v bd >/dev/null && bd init --non-interactive >/dev/null
+      if command -v bd >/dev/null; then bd init --non-interactive >/dev/null
       && echo "bd init: done (it committed its own files)"
-      || echo "bd not found; run 'bd init' later"
+      ; else echo "bd not found; run 'bd init' and 'sh scripts/install-hooks.sh' later"; fi
     when: "{{ _copier_operation == 'copy' }}"
   # bd init moves git's hooks to .beads/hooks; add the check there and commit it.
   - command: >-
@@ -89,14 +99,15 @@ _tasks:
       && (git diff --cached --quiet || git -c commit.gpgsign=false commit -q -m "Add sensitive-data check to the pre-commit hook")
     when: "{{ _copier_operation == 'copy' }}"
   - command: >-
-      command -v direnv >/dev/null && direnv allow . && echo "direnv allow: done"
-      || echo "direnv not found; run 'direnv allow' later"
+      if command -v direnv >/dev/null; then direnv allow . && echo "direnv allow: done"
+      ; else echo "direnv not found; run 'direnv allow' later"; fi
     when: "{{ _copier_operation == 'copy' }}"
 
 _message_after_copy: |
   Created {{ project_name }}. Next:
     cd {{ _copier_conf.dst_path }}
     uv run pytest -q
-  To use AIDA or IIL models in OpenCode here, see opencode.json.
+  See README.md for machine setup and CONTRIBUTING.md for review requirements.
   To publish: gh repo create NUCATS-D3/{{ project_name }} --private --source . --push
+  Then run bd dolt push --yes and git push before teammates clone.
   Later template changes: uvx copier update --trust

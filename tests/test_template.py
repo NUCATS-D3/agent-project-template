@@ -12,23 +12,37 @@ from pathlib import Path
 import pytest
 from copier import run_copy
 
-TEMPLATE = Path(__file__).resolve().parents[1]
 
-
-def render(tmp_path: Path, **answers) -> Path:
+def render(template_source, tmp_path: Path, **answers) -> Path:
     data = {"project_name": "demo-project", **answers}
     dst = tmp_path / data["project_name"]
-    run_copy(str(TEMPLATE), dst, data=data, defaults=True, unsafe=True, skip_tasks=True, quiet=True)
+    run_copy(
+        str(template_source),
+        dst,
+        data=data,
+        defaults=True,
+        unsafe=True,
+        skip_tasks=True,
+        quiet=True,
+    )
     return dst
 
 
-def test_iil_project_layout(tmp_path):
-    p = render(tmp_path, azure_key_set="IIL", tokens="HF_TOKEN KAGGLE_API_TOKEN")
+def test_iil_project_layout(template_source, tmp_path):
+    p = render(
+        template_source,
+        tmp_path,
+        azure_key_set="IIL",
+        tokens="HF_TOKEN KAGGLE_API_TOKEN",
+    )
     envrc = (p / ".envrc").read_text()
     assert "use azure IIL" in envrc
     assert "use secrets tokens HF_TOKEN KAGGLE_API_TOKEN" in envrc
     assert (p / ".envrc.example").read_text() == envrc
-    assert json.loads((p / "opencode.json").read_text())["model"] == "azure-claude/claude-opus-5-5"
+    assert (
+        json.loads((p / "opencode.json").read_text())["model"]
+        == "azure-claude/claude-opus-5-5"
+    )
     assert (p / "src/demo_project/__init__.py").exists()
     assert (p / ".claude/skills/land-the-plane").is_symlink()
     assert (p / ".claude/skills/land-the-plane/SKILL.md").exists()
@@ -36,14 +50,17 @@ def test_iil_project_layout(tmp_path):
     assert (p / "notebooks/explore.py").exists()
 
 
-def test_aida_project_uses_aida_model(tmp_path):
-    p = render(tmp_path, azure_key_set="AIDA")
+def test_aida_project_uses_aida_model(template_source, tmp_path):
+    p = render(template_source, tmp_path, azure_key_set="AIDA")
     assert "use azure AIDA" in (p / ".envrc").read_text()
-    assert json.loads((p / "opencode.json").read_text())["model"] == "azure-claude-aida/claude-opus-5-5"
+    assert (
+        json.loads((p / "opencode.json").read_text())["model"]
+        == "azure-claude-aida/claude-opus-5-5"
+    )
 
 
-def test_no_azure_and_no_notebook(tmp_path):
-    p = render(tmp_path, azure_key_set="none", include_marimo=False)
+def test_no_azure_and_no_notebook(template_source, tmp_path):
+    p = render(template_source, tmp_path, azure_key_set="none", include_marimo=False)
     envrc = (p / ".envrc").read_text()
     assert "use azure" not in envrc
     assert "use secrets" not in envrc
@@ -52,10 +69,14 @@ def test_no_azure_and_no_notebook(tmp_path):
     assert "holds no keys" in (p / "README.md").read_text()
 
 
-def test_generated_files_assign_no_secrets(tmp_path):
+def test_generated_files_assign_no_secrets(template_source, tmp_path):
     # .envrc names key sets and token names; it must never assign a key or token.
-    p = render(tmp_path, azure_key_set="AIDA", tokens="HF_TOKEN UTS_API_KEY")
-    assignment = re.compile(r"^\s*(export\s+)?\w*(KEY|TOKEN|SECRET|PASSWORD)\w*\s*=", re.M)
+    p = render(
+        template_source, tmp_path, azure_key_set="AIDA", tokens="HF_TOKEN UTS_API_KEY"
+    )
+    assignment = re.compile(
+        r"^\s*(export\s+)?\w*(KEY|TOKEN|SECRET|PASSWORD)\w*\s*=", re.MULTILINE
+    )
     offenders = [
         str(f.relative_to(p))
         for f in p.rglob("*")
@@ -67,23 +88,60 @@ def test_generated_files_assign_no_secrets(tmp_path):
 
 
 @pytest.mark.parametrize("bad", ["Demo", "demo project", "1demo", "demo_project"])
-def test_rejects_bad_project_names(tmp_path, bad):
+def test_rejects_bad_project_names(template_source, tmp_path, bad):
     with pytest.raises(ValueError, match="Validation error"):
-        render(tmp_path, project_name=bad)
+        render(template_source, tmp_path, project_name=bad)
 
 
-def test_rejects_bad_token_names(tmp_path):
+def test_rejects_bad_token_names(template_source, tmp_path):
     with pytest.raises(ValueError, match="Validation error"):
-        render(tmp_path, tokens="HF_TOKEN; rm -rf ~")
+        render(template_source, tmp_path, tokens="HF_TOKEN; rm -rf ~")
 
 
-def test_generated_project_passes_its_own_tests(tmp_path):
-    p = render(tmp_path, azure_key_set="IIL")
-    run = lambda *cmd: subprocess.run(cmd, cwd=p, capture_output=True, text=True)
+def test_generated_project_passes_its_own_tests(template_source, tmp_path):
+    p = render(template_source, tmp_path, azure_key_set="IIL")
+
+    def run(*cmd):
+        return subprocess.run(cmd, check=False, cwd=p, capture_output=True, text=True)
+
     lock = run("uv", "lock", "-q")
     assert lock.returncode == 0, lock.stderr
     sync = run("uv", "sync", "--locked", "-q")
     assert sync.returncode == 0, sync.stderr
     tests = run("uv", "run", "pytest", "-q")
     assert tests.returncode == 0, tests.stdout + tests.stderr
-    assert "1 passed" in tests.stdout
+    assert "2 passed" in tests.stdout
+
+
+def test_clinical_workflow(template_source, tmp_path):
+    p = render(template_source, tmp_path, clinical_project=True)
+    for name in ("clinical-data-handling", "agent-evaluation", "mlflow-tracking"):
+        skill = p / ".agents/skills" / name / "SKILL.md"
+        assert (p / ".claude/skills" / name / "SKILL.md").samefile(skill)
+    checklist = (p / "docs/readiness.md").read_text()
+    for doc in (
+        "data-handling",
+        "agent-policy",
+        "experiment-tracking",
+        "clinical-validation",
+    ):
+        assert f"({doc}.md)" in checklist
+        assert (p / "docs" / f"{doc}.md").is_file()
+    for name in ("AGENTS.md", "README.md", "CONTRIBUTING.md"):
+        assert "docs/readiness.md" in (p / name).read_text()
+    for role in ("tester", "reviewer"):
+        text = (p / f".opencode/agents/{role}.md").read_text()
+        assert "mode: subagent" in text
+        assert "PROJECT_RUN_PAID" in text
+        assert ('action: "edit"' in text) == (role == "tester")
+
+
+def test_minimal_skills(template_source, tmp_path):
+    p = render(
+        template_source, tmp_path, include_evaluation=False, azure_key_set="none"
+    )
+    assert not (p / "docs").exists()
+    for folder in (".agents", ".claude"):
+        assert {f.name for f in (p / folder / "skills").iterdir()} == {"land-the-plane"}
+    assert "docs/readiness.md" not in (p / "README.md").read_text()
+    assert "opencode.json" not in (p / "AGENTS.md").read_text()

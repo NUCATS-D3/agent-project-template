@@ -13,9 +13,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = ["pytest>=9"]
+evaluation = ["openai>=1.60,<3", "mlflow>=3,<4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Tests that call a real model are opt-in: uv run pytest -m llm
+# Tests that call a real model are opt-in, see CONTRIBUTING.md
 addopts = "-m 'not llm'"
-markers = ["llm: calls a real model endpoint (opt in with -m llm)"]
+markers = ["llm: calls a real model endpoint (developer opt-in, see CONTRIBUTING.md)"]

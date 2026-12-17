@@ -1,0 +1,51 @@
+# Contributing
+
+## From an issue to review
+
+1. Read AGENTS.md and run `bd ready`. Claim an issue with `bd update <id> --claim`.
+   Agree on observable acceptance criteria. Use synthetic examples only.
+2. Ask the OpenCode tester to write offline tests first and report the failure.
+   The developer implements the change and runs `uv sync --locked` and
+   `uv run pytest -q`. Inspect what the tests actually assert.
+3. Ask the read-only reviewer to compare the diff with the issue. Resolve
+   blockers, repeat review and record follow-up work in Beads.
+4. Attach test evidence and applicable run IDs. Record any skipped checks.
+   Close completed issues. Obtain authorization before publishing code or
+   syncing issues. Invoking `land-the-plane` requests both for the scoped work.
+{% if clinical_project %}
+5. Follow [clinical readiness](docs/readiness.md). Qualified humans approve
+   data use, clinical interpretation and release in the designated system.
+{% endif %}
+Verify the roles with `opencode debug agents`. Role permissions are best effort.
+Tests run with the developer's environment. Give coding agents a synthetic
+workspace without clinical storage access. Hooks check staged content and
+cannot govern prompts, tool output or tracking services.
+
+## Synthetic evaluation
+
+The offline test checks exact-match scoring with fake answers. The paid demo
+uses three invented box-color examples. It requires all three correct. It
+demonstrates the workflow and provides no clinical validation.
+
+Only the developer may run this with explicit approval for cost and endpoints.
+Configure the Azure OpenAI v1 base URL and key with the machine's direnv
+helpers, start the approved MLflow server and confirm the experiment. Set
+`AZURE_OPENAI_MODEL` to the deployment name for this command.
+
+```sh
+PROJECT_RUN_PAID=1 AZURE_OPENAI_MODEL=your-deployment uv run --group evaluation pytest -m llm -q
+```
+
+Keep the paid flag out of persistent settings. Without it the test skips.
+Record the printed MLflow run ID with the change. Keep examples synthetic,
+version the dataset and prompt when changing them and compare equivalent runs.
+Reserve new held-out data for a single agreed final evaluation.
+
+## Skills
+
+Copier supplies `land-the-plane` and the OpenCode tester and reviewer.
+`bd init` provides Beads integration.
+{% if clinical_project %}Use `clinical-data-handling` for clinical planning and output review.
+{% endif %}{% if include_evaluation %}Use `agent-evaluation` and `mlflow-tracking` for evaluation and logging.
+{% endif %}Install marimo, OMOP query and clean-code skills separately on machines
+that need them. Check local team guidance before using additional tools.

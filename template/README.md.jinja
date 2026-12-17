@@ -6,19 +6,41 @@ Created from [agent-project-template](https://github.com/NUCATS-D3/agent-project
 The one-time machine setup (keys, direnv helpers, OpenCode, herdr, Beads) is in
 the [code-setup tutorial](https://github.com/NUCATS-D3/code-setup).
 
-## Set up
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for roles, checks and handoff.
+{% if clinical_project %}
+**Clinical project** — start with [owner readiness](docs/readiness.md).
+Use synthetic inputs while the owner confirms the approved workflow.
+{% endif %}
+## Project owner
+
+Copier runs the initial setup. Confirm the tests and `bd ready` work.
+When authorized to publish, create a private repository and publish Beads
+history before inviting teammates.
+
+```sh
+gh repo create NUCATS-D3/{{ project_name }} --private --source . --push
+bd dolt push --yes
+git push
+```
+
+## After cloning
+
+Wait for the owner to publish the issue history. Review the direnv file first.
 
 ```sh
 cp .envrc.example .envrc && direnv allow   # {{ "loads the " ~ azure_key_set ~ " key set; " if azure_key_set != "none" else "" }}holds no keys
-uv sync
 sh scripts/install-hooks.sh                # once per clone: PHI and secrets check before each commit
+bd bootstrap
+chmod 700 .beads
+uv sync --locked
+uv run pytest -q
+bd ready
 ```
 
 The pre-commit hook blocks likely PHI (SSNs, MRNs, dates of birth, phone
 numbers, patient emails), secrets, and data files such as `.csv` or `.parquet`.
-It reports the file and line, never the matched text. CI runs the same check on
-every push (`python3 scripts/check_sensitive.py --all`). For synthetic test data,
-add the path to `.sensitive-allow` or mark the line `sensitive-scan: allow`.
+It omits matched text. Keep paths free of identifiers. CI runs the same check on
+pushes to main and pull requests (`python3 scripts/check_sensitive.py --all`). For synthetic fixtures, ask the owner to review any narrowly scoped exception.
 Installing [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`)
 adds its secret detection to the same check.
 
@@ -26,7 +48,7 @@ adds its secret detection to the same check.
 
 ```sh
 uv run pytest -q          # offline
-uv run pytest -m llm -q   # calls a real model
+uv run pytest -m llm -q   # skips without separate paid opt-in (see CONTRIBUTING.md)
 ```
 {%- if include_marimo %}
 
@@ -41,4 +63,7 @@ uvx marimo edit --sandbox notebooks/explore.py
 
 ```sh
 uvx copier update --trust
+# Review the diff and resolve conflicts before continuing.
+uv lock
+uv sync --locked && uv run pytest -q
 ```

@@ -7,15 +7,27 @@
 ```sh
 uv sync --locked
 uv run pytest -q              # offline checks; run after every change
-uv run pytest -m llm -q       # tests that call a real model; run after prompt or model changes
+# Only the developer with explicit authorization may run the paid check
+# described in CONTRIBUTING.md after changing a prompt or model.
 ```
 
 Show the output of these commands when you report work as done.
 
+## Workflow
+
+Read CONTRIBUTING.md. Start from an issue with acceptance criteria. Ask the
+tester for failing offline tests before behavior changes, then have the
+reviewer check the diff. Report skipped checks and unresolved human decisions.
+Do not commit, push or sync remotely without authorization.
+{% if clinical_project %}
+Use the clinical-data-handling skill and read docs/readiness.md before clinical
+work. Keep the coding workspace synthetic. Human owners decide access, clinical
+validity and release. Never mark their decisions complete on their behalf.
+{% endif %}
 ## Rules
 
 - **Patient data:** never add real patient data (PHI) to this repository, its
-  tests, notebooks, or issue text. Use synthetic examples. The pre-commit hook
+  tests, notebooks, issue text, prompts, logs or artifacts. Use synthetic examples. The pre-commit hook
   (`scripts/check_sensitive.py`) blocks likely PHI, secrets, and data files.
   **Never commit with `--no-verify`**, and never widen `.sensitive-allow` to get
   a commit through: if the check flags something, stop and ask.
@@ -40,5 +52,7 @@ Show the output of these commands when you report work as done.
 {%- if include_marimo %}
 | marimo notebooks | `notebooks/` |
 {%- endif %}
+{% if azure_key_set != "none" -%}
 | OpenCode model for this project | `opencode.json` |
+{% endif -%}
 | direnv settings (no keys) | `.envrc`, copied from `.envrc.example` |
