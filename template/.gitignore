@@ -10,6 +10,9 @@ wheels/
 # direnv: never commit, even though it holds no keys (it names a key set)
 .envrc
 
+# Beads keeps local backups when installing Git hooks.
+/.beads/hooks/*.backup
+
 # Local MLflow tracking data and artifacts
 mlflow.db*
 mlartifacts/
@@ -17,6 +20,3 @@ mlruns/
 
 # marimo
 __marimo__/
-
-# Beads keeps local backups when installing Git hooks.
-/.beads/hooks/*.backup
