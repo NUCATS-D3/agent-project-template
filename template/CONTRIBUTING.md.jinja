@@ -43,9 +43,21 @@ Reserve new held-out data for a single agreed final evaluation.
 
 ## Skills
 
-Copier supplies `land-the-plane` and the OpenCode tester and reviewer.
-`bd init` provides Beads integration.
-{% if clinical_project %}Use `clinical-data-handling` for clinical planning and output review.
+| Role | Skill | When to use it |
+|---|---|---|
+| Developer | `systematic-debugging` | Plan a fix and isolate the cause of a failure |
+| Tester | `offline-testing` | Turn acceptance criteria into failing offline tests |
+| Reviewer and developer | `code-review` | Request review, check the diff and resolve findings |
+| Developer | `verification-before-completion` | Verify the final change before handoff |
+
+The developer can use `clean-code` for cleanup and project-wide review and
+`land-the-plane` for handoff. The tester and reviewer follow their role
+instructions in `.opencode/agents/`. Beads 1.4.0 installs the local `beads`
+skill during `bd init`.
+{% if clinical_project %}Use `clinical-data-handling` for clinical planning and output review and
+`omop-query` for OMOP SQL. Keep examples synthetic.
 {% endif %}{% if include_evaluation %}Use `agent-evaluation` and `mlflow-tracking` for evaluation and logging.
-{% endif %}Install marimo, OMOP query and clean-code skills separately on machines
-that need them. Check local team guidance before using additional tools.
+{% endif %}{% if include_marimo %}Use `marimo-notebook` for authoring, `marimo-pair` for live sessions,
+`retro-marimo-pair` for retrospectives and `marimo-batch` for scheduled runs.
+Use `jupyter-to-marimo` or `streamlit-to-marimo` for conversions.
+{% endif %}

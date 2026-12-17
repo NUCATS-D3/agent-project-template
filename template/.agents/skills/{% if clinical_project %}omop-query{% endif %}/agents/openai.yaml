@@ -1,0 +1,4 @@
+interface:
+  display_name: "OMOP Query"
+  short_description: "Draft and review OMOP cohort and clinical SQL"
+  default_prompt: "Use $omop-query to draft and validate an OMOP SQL query for my cohort."

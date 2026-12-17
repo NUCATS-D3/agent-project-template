@@ -9,8 +9,7 @@ OpenCode, Beads, MLflow, marimo, and verification tests.
 
 Follow the [machine checklist](https://github.com/NUCATS-D3/code-setup/blob/main/book/getting-started.md)
 first. Install Git, uv, direnv and its helpers, Beads and OpenCode. Configure
-models on the machine. Install marimo, OMOP query and clean-code skills
-separately when needed. Review the template before trusting its tasks.
+models on the machine. Review the template before trusting its tasks.
 
 Sign in with `gh auth login` for access to this private repository. Copier
 selects the latest release tag by default. To reproduce this release, add
@@ -55,10 +54,13 @@ See CONTRIBUTING.md in the generated project for the issue-to-review workflow.
 | `.envrc`, `.envrc.example` | `use azure <SET>`, `use secrets tokens ...`, MLflow settings; no keys |
 | `opencode.json` | the OpenCode model for the chosen key set (for example `azure-claude-aida/claude-opus-5-5`) |
 | `AGENTS.md`, `CLAUDE.md` | Verify commands and rules for agents; `bd init` appends its Beads section |
-| `.agents/skills/land-the-plane`, `.claude/skills/` | the session-closing skill for OpenCode, Codex, and Claude Code |
+| `.agents/skills/`, `.claude/skills/` | Copier bundles `clean-code` and `land-the-plane` and links the bundled skills for Claude Code |
+| `.agents/skills/beads/` | Installed and committed by `bd init` with Beads 1.4.0 |
+| marimo skills | `include_marimo` includes notebook authoring, pairing, retrospectives, batch runs and conversion from Jupyter and Streamlit |
+| Role skills in every project | `systematic-debugging`, `offline-testing`, `code-review` and `verification-before-completion` |
 | `.opencode/agents/` | Offline tester and read-only reviewer |
 | `CONTRIBUTING.md` | Responsibilities, verification, handoff and developer-only paid evaluation |
-| `docs/` and `clinical-data-handling` | Optional clinical guidance and project skill |
+| `docs/` with `clinical-data-handling` and `omop-query` | Included with `clinical_project` |
 | `agent-evaluation` and `mlflow-tracking` | Optional project skills, enabled by default with `include_evaluation` |
 | `tests/` | Smoke test, offline scoring and an opt-in Azure synthetic evaluation logged to MLflow |
 | `scripts/check_sensitive.py`, `scripts/install-hooks.sh`, `.sensitive-allow` | pre-commit check that blocks likely PHI, secrets, and data files (see below) |

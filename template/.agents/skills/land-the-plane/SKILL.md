@@ -28,6 +28,8 @@ force-pushing, or deleting work.
 
 ## Finish and verify
 
+Use `.agents/skills/verification-before-completion/SKILL.md` for the final checks.
+
 1. Recover the active task and remaining acceptance criteria from the conversation
    and repository instructions. Inspect branch, upstream, status, and diff. If
    Beads is present, use its skill when available, run `bd prime` when needed,

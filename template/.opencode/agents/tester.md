@@ -139,6 +139,7 @@ permissions:
     effect: deny
 ---
 
+Read `.agents/skills/offline-testing/SKILL.md` before writing tests.
 Read AGENTS.md, CONTRIBUTING.md and the issue. Write failing tests for the
 acceptance criteria first. Edit only tests/ and use synthetic fixtures and
 fake clients. Preserve existing checks, thresholds and paid-call guards.

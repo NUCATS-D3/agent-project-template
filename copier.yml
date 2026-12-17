@@ -65,7 +65,7 @@ mlflow_experiment:
 
 clinical_project:
   type: bool
-  help: Include clinical data guidance and human readiness review?
+  help: Include clinical data guidance, OMOP query skills and human readiness review?
   default: false
 
 include_evaluation:
@@ -75,7 +75,7 @@ include_evaluation:
 
 include_marimo:
   type: bool
-  help: Include a marimo starter notebook?
+  help: Include a marimo starter notebook and marimo skills?
   default: true
 
 _tasks:

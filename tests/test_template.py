@@ -115,7 +115,12 @@ def test_generated_project_passes_its_own_tests(template_source, tmp_path):
 
 def test_clinical_workflow(template_source, tmp_path):
     p = render(template_source, tmp_path, clinical_project=True)
-    for name in ("clinical-data-handling", "agent-evaluation", "mlflow-tracking"):
+    for name in (
+        "clinical-data-handling",
+        "omop-query",
+        "agent-evaluation",
+        "mlflow-tracking",
+    ):
         skill = p / ".agents/skills" / name / "SKILL.md"
         assert (p / ".claude/skills" / name / "SKILL.md").samefile(skill)
     checklist = (p / "docs/readiness.md").read_text()
@@ -136,12 +141,67 @@ def test_clinical_workflow(template_source, tmp_path):
         assert ('action: "edit"' in text) == (role == "tester")
 
 
+ROLE_GUIDES = {
+    "offline-testing": ".opencode/agents/tester.md",
+    "code-review": ".opencode/agents/reviewer.md",
+    "systematic-debugging": "AGENTS.md",
+    "verification-before-completion": ".agents/skills/land-the-plane/SKILL.md",
+}
+
+
+@pytest.mark.parametrize("name,entry", ROLE_GUIDES.items())
+def test_role_guide(template_source, tmp_path, name, entry):
+    p = render(
+        template_source, tmp_path, include_marimo=False, include_evaluation=False
+    )
+    path = f".agents/skills/{name}/SKILL.md"
+    assert path in (p / entry).read_text()
+    guide = p / path
+    assert guide.read_text().startswith(f"---\nname: {name}\ndescription: Use when ")
+    assert (p / ".claude/skills" / name / "SKILL.md").samefile(guide)
+    assert f"`{name}`" in (p / "CONTRIBUTING.md").read_text()
+
+
 def test_minimal_skills(template_source, tmp_path):
     p = render(
-        template_source, tmp_path, include_evaluation=False, azure_key_set="none"
+        template_source,
+        tmp_path,
+        include_evaluation=False,
+        include_marimo=False,
+        azure_key_set="none",
     )
     assert not (p / "docs").exists()
     for folder in (".agents", ".claude"):
-        assert {f.name for f in (p / folder / "skills").iterdir()} == {"land-the-plane"}
+        assert {f.name for f in (p / folder / "skills").iterdir()} == {
+            *ROLE_GUIDES,
+            "land-the-plane",
+            "clean-code",
+        }
     assert "docs/readiness.md" not in (p / "README.md").read_text()
     assert "opencode.json" not in (p / "AGENTS.md").read_text()
+
+
+def test_default_skills(template_source, tmp_path):
+    p = render(template_source, tmp_path)
+    skills = p / ".agents/skills"
+    expected = {
+        *ROLE_GUIDES,
+        "land-the-plane",
+        "clean-code",
+        "agent-evaluation",
+        "mlflow-tracking",
+        "marimo-notebook",
+        "marimo-pair",
+        "marimo-batch",
+        "retro-marimo-pair",
+        "jupyter-to-marimo",
+        "streamlit-to-marimo",
+    }
+    for folder in (skills, p / ".claude/skills"):
+        assert {f.name for f in folder.iterdir()} == expected
+    for name in expected:
+        skill = skills / name / "SKILL.md"
+        assert skill.resolve().is_relative_to(p)
+        assert (p / ".claude/skills" / name / "SKILL.md").samefile(skill)
+    assert (skills / "marimo-notebook/references/UI.md").is_file()
+    assert (skills / "marimo-pair/scripts/execute-code.sh").is_file()

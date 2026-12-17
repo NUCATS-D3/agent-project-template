@@ -142,6 +142,7 @@ permissions:
     effect: deny
 ---
 
+Read `.agents/skills/code-review/SKILL.md` before reviewing.
 Read AGENTS.md, CONTRIBUTING.md and the issue. Review the diff against the
 acceptance criteria, including test quality, data handling, and reproducibility.
 Stay read-only. Run only offline tests. Report blocking findings first with

@@ -76,6 +76,7 @@ def test_owner_and_teammate(template_source, tmp_path, monkeypatch):
     run(clone, "bd", "bootstrap")
     assert "Synthetic workflow" in run(clone, "bd", "ready")
     for project in (owner, clone):
+        assert (project / ".agents/skills/beads/SKILL.md").is_file()
         hook = (
             project
             / run(project, "git", "rev-parse", "--git-path", "hooks/pre-commit").strip()

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clean Code"
+  short_description: "Remove dead code and review a project without changing behavior"
+  default_prompt: "Use $clean-code to find and remove dead code in this project, verifying each removal."
